@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gadgetnest - Your Tech Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #1557b0;
+            --secondary-color: #333;
+            --accent-color: #4285f4;
+            --success-color: #4caf50;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-light: #999;
+            --bg-light: #f5f5f5;
+            --bg-white: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.1);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1><a href="{% url 'home' %}" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">💻 Gadgetnest</a></h1>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'home' %}" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+                <a href="{% url 'products' %}" class="nav-link {% if 'products' in request.path %}active{% endif %}">Products</a>
+                <a href="{% url 'cart' %}" class="nav-link {% if 'cart' in request.path %}active{% endif %}">
+                    Cart
+                    <span class="cart-badge" id="navCartCount">0</span>
+                </a>
+                
+                <!-- Auth Links - controlled by JavaScript based on localStorage -->
+                <a href="{% url 'login' %}" id="navLoginLink" class="nav-link">Login</a>
+                <a href="{% url 'orders' %}" id="navOrdersLink" class="nav-link" style="display:none;">My Orders</a>
+                <a href="#" id="navUserLink" class="nav-link" style="display:none;">
+                    <span id="navUserName">User</span>
+                </a>
+                <a href="#" id="navLogoutLink" class="nav-link" onclick="handleLogout(); return false;" style="display:none;">Logout</a>
+            </div>
+    </nav>
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Gadgetnest</h3>
+                    <p>Your one-stop shop for laptops, printers, routers and accessories.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{% url 'products' %}">Products</a></li>
+                        <li><a href="{% url 'cart' %}">Cart</a></li>
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Returns</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <p>Follow us on social media</p>
+                    <div class="social-links">
+                        <a href="#">📘</a>
+                        <a href="#">🐦</a>
+                        <a href="#">📷</a>
+                    </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Gadgetnest. All rights reserved. | Powered by Django REST API</p>
+            </div>
+    </footer>
+
+    <script src="{% static 'js/config.js' %}"></script>
+    <script src="{% static 'js/cart.js' %}"></script>
+    <script src="{% static 'js/auth.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+    // Initialize auth status on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof checkAuthStatus === 'function') {
+            checkAuthStatus();
+        }
+    });
+    </script>
+</body>
+</html>

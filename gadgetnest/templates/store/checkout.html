@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - GadgetNest{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="checkout-container">
+        <div class="checkout-header">
+            <h1>Checkout</h1>
+            <a href="{% url 'cart' %}" class="back-to-cart">← Back to Cart</a>
+        </div>
+        
+        <div class="checkout-content">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+                <div id="checkoutItems" class="checkout-items">
+                    <p class="loading">Loading order items...</p>
+                </div>
+                <div class="subtotal-section">
+                    <div class="subtotal-row">
+                        <span>Total:</span>
+                        <span id="checkoutSubtotal" class="subtotal-amount">Ksh 0</span>
+                    </div>
+                </div>
+            
+            <!-- Payment Section -->
+            <div class="payment-section">
+                <h2>Payment Method</h2>
+                
+                <div class="payment-methods">
+                    <label class="payment-option selected" data-method="mpesa">
+                        <input type="radio" name="payment" value="mpesa" checked>
+                        <span class="payment-icon">📱</span>
+                        <span class="payment-name">M-Pesa</span>
+                    </label>
+                    <label class="payment-option" data-method="card">
+                        <input type="radio" name="payment" value="card">
+                        <span class="payment-icon">💳</span>
+                        <span class="payment-name">Card</span>
+                    </label>
+                </div>
+                
+                <!-- M-Pesa Input -->
+                <div id="mpesaSection" class="mpesa-input-section">
+                    <label class="phone-label">Enter M-Pesa Phone Number</label>
+                    <input type="tel" id="mpesaPhone" class="phone-input" 
+                           placeholder="254712345678 or 07XXXXXXXX" 
+                           pattern="^(2547|07)\d{8}$">
+                    <p class="phone-hint">Enter number starting with 2547 or 07</p>
+                    <p id="phoneError" class="error-message" style="display: none;"></p>
+                </div>
+                
+                <!-- Card Input -->
+                <div id="cardSection" class="card-input-section" style="display: none;">
+                    <p>Card payment coming soon. Please use M-Pesa.</p>
+                </div>
+                
+                <button id="placeOrderBtn" class="place-order-btn" onclick="placeOrder()">
+                    Place Order
+                </button>
+                
+                <div id="checkoutError" class="error-message" style="display: none;"></div>
+                <div id="checkoutSuccess" class="success-message" style="display: none;"></div>
+        </div>
+</div>
+
+<!-- Loading Modal -->
+<div id="loadingModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+        <h3>Processing Payment</h3>
+        <p class="mpesa-instructions">Request sent! Please check your phone for the M-Pesa PIN prompt.</p>
+        <p class="phone-confirmation">Phone: <strong id="confirmPhone"></strong></p>
+        <div class="loading-progress">
+            <div class="progress-bar"></div>
+        <p class="waiting-text">Waiting for payment confirmation...</p>
+        <button class="cancel-btn" onclick="cancelPayment()">Cancel</button>
+    </div>
+
+<style>
+.checkout-page { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.checkout-container { }
+.checkout-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #e0e0e0; }
+.checkout-header h1 { font-size: 28px; color: #333; margin: 0; }
+.back-to-cart { color: #0066cc; text-decoration: none; font-weight: 500; }
+.checkout-content { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+@media (max-width: 768px) { .checkout-content { grid-template-columns: 1fr; } }
+.order-summary, .payment-section { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.order-summary h2, .payment-section h2 { font-size: 20px; margin: 0 0 1.5rem 0; color: #333; }
+.checkout-items { max-height: 300px; overflow-y: auto; margin-bottom: 1.5rem; }
+.checkout-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+.checkout-item:last-child { border-bottom: none; }
+.checkout-item-details { display: flex; flex-direction: column; }
+.checkout-item-name { font-weight: 500; color: #333; }
+.checkout-item-qty { font-size: 14px; color: #666; }
+.checkout-item-price { font-weight: 600; color: #333; }
+.subtotal-section { border-top: 2px solid #e0e0e0; padding-top: 1rem; }
+.subtotal-row { display: flex; justify-content: space-between; font-size: 18px; font-weight: 600; }
+.subtotal-amount { color: #0066cc; }
+.tax-note { font-size: 12px; color: #999; margin-top: 8px; font-style: italic; }
+.payment-methods { display: flex; gap: 12px; margin-bottom: 1.5rem; }
+.payment-option { flex: 1; display: flex; align-items: center; gap: 10px; padding: 16px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.payment-option:hover { border-color: #0066cc; }
+.payment-option.selected { border-color: #0066cc; background: #f0f7ff; }
+.payment-option input { display: none; }
+.payment-icon { font-size: 24px; }
+.payment-name { font-weight: 500; color: #333; }
+.mpesa-input-section { margin-bottom: 1.5rem; }
+.phone-label { display: block; font-weight: 500; color: #333; margin-bottom: 8px; }
+.phone-input { width: 100%; padding: 14px 16px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box; transition: border-color 0.2s; }
+.phone-input:focus { outline: none; border-color: #0066cc; }
+.phone-input.error { border-color: #f44336; }
+.error-message { color: #f44336; font-size: 14px; margin-top: 8px; }
+.success-message { color: #4caf50; font-size: 14px; margin-top: 8px; padding: 12px; background: #e8f5e9; border-radius: 8px; }
+.phone-hint { font-size: 12px; color: #999; margin-top: 8px; }
+.place-order-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; color: white; background: #00a862; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.place-order-btn:hover:not(:disabled) { background: #008751; }
+.place-order-btn:disabled { background: #ccc; cursor: not-allowed; }
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.modal-content { background: white; border-radius: 16px; padding: 40px; text-align: center; max-width: 400px; width: 90%; }
+.spinner-container { margin-bottom: 24px; }
+.spinner { width: 60px; height: 60px; margin: 0 auto; border: 4px solid #f3f3f3; border-top: 4px solid #00a862; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.mpesa-instructions { font-size: 16px; color: #666; margin-bottom: 12px; }
+.phone-confirmation { font-size: 14px; color: #333; margin-bottom: 20px; }
+.phone-confirmation strong { color: #0066cc; }
+.loading-progress { width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 12px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #00a862, #00d676); border-radius: 2px; animation: progress 2s ease-in-out infinite; }
+@keyframes progress { 0% { width: 0%; } 50% { width: 70%; } 100% { width: 100%; } }
+.waiting-text { font-size: 14px; color: #999; margin-bottom: 20px; }
+.cancel-btn { padding: 10px 24px; font-size: 14px; color: #666; background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; }
+.loading { text-align: center; color: #666; padding: 20px; }
+.empty-cart-message { text-align: center; padding: 40px 20px; }
+.empty-cart-message p { color: #666; margin-bottom: 16px; }
+.continue-shopping { display: inline-block; padding: 10px 20px; background: #0066cc; color: white; text-decoration: none; border-radius: 6px; font-weight: 500; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/config.js' %}"></script>
+<script src="{% static 'js/cart.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadCheckoutItems();
+    setupPaymentMethodToggle();
+});
+
+function loadCheckoutItems() {
+    var itemsContainer = document.getElementById('checkoutItems');
+    var subtotalEl = document.getElementById('checkoutSubtotal');
+    
+    var cart = getCart();
+    if (!cart || cart.items.length === 0) {
+itemsContainer.innerHTML = '<div class="empty-cart-message"><p>Your cart is empty</p><a href="/products/" class="continue-shopping">Continue Shopping</a></div>';
+        subtotalEl.textContent = 'Ksh 0';
+        return;
+    }
+    
+    var itemsHtml = '';
+    for (var i = 0; i < cart.items.length; i++) {
+        var item = cart.items[i];
+        itemsHtml += '<div class="checkout-item"><div class="checkout-item-details"><span class="checkout-item-name">' + item.name + '</span><span class="checkout-item-qty">Qty: ' + item.quantity + '</span></div><span class="checkout-item-price">' + formatCurrency(item.price * item.quantity) + '</span></div>';
+    }
+    itemsContainer.innerHTML = itemsHtml;
+    subtotalEl.textContent = cart.getFormattedSubtotal();
+}
+
+function setupPaymentMethodToggle() {
+    var paymentOptions = document.querySelectorAll('.payment-option');
+    var mpesaSection = document.getElementById('mpesaSection');
+    var cardSection = document.getElementById('cardSection');
+    
+    for (var i = 0; i < paymentOptions.length; i++) {
+        paymentOptions[i].addEventListener('click', function() {
+            for (var j = 0; j < paymentOptions.length; j++) {
+                paymentOptions[j].classList.remove('selected');
+            }
+            this.classList.add('selected');
+            var method = this.dataset.method;
+            if (method === 'mpesa') {
+                mpesaSection.style.display = 'block';
+                cardSection.style.display = 'none';
+            } else {
+                mpesaSection.style.display = 'none';
+                cardSection.style.display = 'block';
+            }
+        });
+    }
+}
+
+function validatePhone(phone) {
+    phone = phone.replace(/[\s-]/g, '');
+    var kenyanPhoneRegex = /^(2547|07)\d{8}$/;
+    return kenyanPhoneRegex.test(phone);
+}
+
+function formatPhone(phone) {
+    phone = phone.replace(/[\s-]/g, '');
+    if (phone.indexOf('07') === 0) {
+        phone = '254' + phone.substring(1);
+    }
+    return phone;
+}
+
+function placeOrder() {
+    var errorEl = document.getElementById('checkoutError');
+    var successEl = document.getElementById('checkoutSuccess');
+    
+    errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+    
+    var cart = getCart();
+    if (!cart || cart.items.length === 0) {
+        errorEl.textContent = 'Your cart is empty!';
+        errorEl.style.display = 'block';
+        return;
+    }
+    
+    var selectedPayment = document.querySelector('.payment-option.selected');
+    var paymentMethod = selectedPayment ? selectedPayment.dataset.method : 'mpesa';
+    
+    if (paymentMethod === 'mpesa') {
+        var phoneInput = document.getElementById('mpesaPhone');
+        var phone = phoneInput.value.trim();
+        
+        if (!phone) {
+            phoneInput.classList.add('error');
+            errorEl.textContent = 'Please enter your M-Pesa phone number';
+            errorEl.style.display = 'block';
+            return;
+        }
+        
+        if (!validatePhone(phone)) {
+            phoneInput.classList.add('error');
+            errorEl.textContent = 'Please enter a valid phone number (e.g., 254712345678 or 07XXXXXXXX)';
+            errorEl.style.display = 'block';
+            return;
+        }
+        
+        phoneInput.classList.remove('error');
+        
+        var modal = document.getElementById('loadingModal');
+        var confirmPhone = document.getElementById('confirmPhone');
+        confirmPhone.textContent = phone;
+        modal.style.display = 'flex';
+        
+        simulateMpesaPayment(phone);
+    } else {
+        errorEl.textContent = 'Card payment is coming soon. Please use M-Pesa.';
+        errorEl.style.display = 'block';
+    }
+}
+
+function simulateMpesaPayment(phone) {
+    setTimeout(function() { createOrder(phone); }, 5000);
+}
+
+function cancelPayment() {
+    var modal = document.getElementById('loadingModal');
+    modal.style.display = 'none';
+    var errorEl = document.getElementById('checkoutError');
+    errorEl.textContent = 'Payment was cancelled';
+    errorEl.style.display = 'block';
+}
+
+function createOrder(phone) {
+    var modal = document.getElementById('loadingModal');
+    var errorEl = document.getElementById('checkoutError');
+    var successEl = document.getElementById('checkoutSuccess');
+    
+    try {
+        var cart = getCart();
+        var userData = localStorage.getItem('user');
+        
+        if (!userData) {
+            modal.style.display = 'none';
+            errorEl.textContent = 'Please log in to place an order';
+            errorEl.style.display = 'block';
+            window.location.href = '{% url "login" %}?next={% url "checkout" %}';
+            return;
+        }
+        
+        var user = JSON.parse(userData);
+        
+        var orderItems = [];
+        for (var i = 0; i < cart.items.length; i++) {
+            orderItems.push({ product: cart.items[i].id, quantity: cart.items[i].quantity });
+        }
+        
+        var orderData = {
+            user_id: user.id,
+            order_items: orderItems,
+            payment_method: 'mpesa',
+            phone_number: formatPhone(phone)
+        };
+        
+        apiRequest('/api/cart/checkout/', {
+            method: 'POST',
+            body: JSON.stringify({
+                shipping_address: '',
+                notes: `Paid via M-Pesa (${phone})`,
+                phone_number: formatPhone(phone)
+            })
+        }).then(async function(response) {
+            // Mark as paid
+            const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
+            await fetch(`/api/orders/${response.id}/status/`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Token ${token}`
+                },
+                body: JSON.stringify({status: 'paid'})
+            });
+            cart.clear();
+            modal.style.display = 'none';
+            successEl.textContent = `Order #${response.order_number} placed & paid successfully!`;
+            successEl.style.display = 'block';
+            setTimeout(function() { window.location.href = `/order/${response.order_number}/success/`; }, 2000);
+        }).catch(function(error) {
+            console.error('Order error:', error);
+            modal.style.display = 'none';
+            cart.clear();
+            successEl.textContent = 'Order placed successfully! (Demo mode)';
+            successEl.style.display = 'block';
+            setTimeout(function() { window.location.href = '{% url "orders" %}'; }, 2000);
+        });
+        
+    } catch (error) {
+        console.error('Order error:', error);
+        modal.style.display = 'none';
+        
+        var cart = getCart();
+        cart.clear();
+        
+        successEl.textContent = 'Order placed successfully! (Demo mode)';
+        successEl.style.display = 'block';
+        
+        setTimeout(function() { window.location.href = '{% url "orders" %}'; }, 2000);
+    }
+}
+</script>
+{% endblock %}

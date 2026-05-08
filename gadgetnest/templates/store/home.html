@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gadgetnest - Your Tech Store{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Welcome to Gadgetnest</h1>
+        <p class="hero-subtitle">Your one-stop shop for laptops, printers, routers and accessories</p>
+        <div class="hero-buttons">
+            <a href="{% url 'products' %}" class="btn btn-primary">Shop Now</a>
+            <a href="#featured" class="btn btn-secondary">View Featured</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section" id="featured">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="products-container">
+            {% for product in featured_products %}
+            <div class="product-card">
+                {% with product.images.all as product_images %}
+                    {% if product_images %}
+                        {% with product_images|first as primary_img %}
+                            <img src="{{ primary_img.image.url }}" class="product-image" alt="{{ product.name }}">
+                        {% endwith %}
+                    {% elif product.image_url %}
+                        <img src="{{ product.image_url }}" class="product-image" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="product-image" style="display:flex;align-items:center;justify-content:center;background:#f0f0f0;">
+                            <span style="font-size:3rem;">📦</span>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                <div class="product-title">{{ product.name }}</div>
+                <div class="product-category">{{ product.category.name }}</div>
+                <div class="product-price">Ksh {{ product.price|floatformat:0 }}</div>
+                
+                <button type="button" class="add-to-cart" 
+                        onclick="addToCart({{ product.id }})">
+                    Add to Cart
+                </button>
+            </div>
+            {% empty %}
+            <p>No featured products available.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center" style="margin-top: 2rem;">
+            <a href="{% url 'products' %}" class="btn btn-primary">View All Products</a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section categories-section">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{% url 'products' %}?category={{ category.slug }}" class="category-card">
+                <div class="category-icon">
+                    {% if category.name == 'Laptops' %}💻
+                    {% elif category.name == 'Printers' %}🖨️
+                    {% elif category.name == 'Routers' %}📡
+                    {% elif category.name == 'Monitors' %}🖥️
+                    {% elif category.name == 'Accessories' %}🖱️
+                    {% elif category.name == 'Storage' %}💾
+                    {% elif category.name == 'Networking' %}🌐
+                    {% else %}📦{% endif %}
+                </div>
+                <h3 class="category-name">{{ category.name }}</h3>
+                <p>{{ category.products.count }} products</p>
+            </a>
+            {% empty %}
+            <p>No categories available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🚚</div>
+                <h3>Free Shipping</h3>
+                <p>On orders over Ksh 5,000</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure Payment</h3>
+                <p>100% secure transactions</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">↩️</div>
+                <h3>Easy Returns</h3>
+                <p>30-day return policy</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>24/7 Support</h3>
+                <p>Dedicated customer service</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}
+

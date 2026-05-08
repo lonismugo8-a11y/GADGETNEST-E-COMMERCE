@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - Gadgetnest{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1>Shopping Cart</h1>
+        <p>Review your items before checkout</p>
+    </div>
+</div>
+
+<!-- Cart Content -->
+<div class="container" style="margin-top: 2rem; margin-bottom: 3rem;">
+    <div class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items-section">
+            <div id="emptyCart" class="empty-cart" style="display: none;">
+                <div class="empty-cart-icon">🛒</div>
+                <h2>Your cart is empty</h2>
+                <p>Add some products to get started</p>
+                <a href="{% url 'products' %}" class="btn btn-primary">Continue Shopping</a>
+            </div>
+
+            <div id="cartItems"></div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">Ksh 0</span>
+            </div>
+            
+           
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span id="cartTotal">Ksh 0</span>
+            </div>
+
+            <button class="btn btn-danger btn-block" onclick="clearCartItems()">
+                Clear Cart
+            </button>
+
+            <button class="btn btn-primary btn-block" onclick="proceedToCheckout()">
+                Proceed to Checkout
+            </button>
+
+            <a href="{% url 'products' %}" class="btn btn-secondary btn-block">
+                Continue Shopping
+            </a>
+
+            
+
+           
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cart-page.js' %}"></script>
+{% endblock %}

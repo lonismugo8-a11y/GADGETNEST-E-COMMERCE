@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products - Gadgetnest{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1>All Products</h1>
+        <p>Browse our complete collection</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container" style="margin-top: 2rem; margin-bottom: 3rem;">
+    <div class="products-page-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filters-sidebar">
+            <form method="GET" action="{% url 'products' %}" id="filterForm">
+                <div class="filter-section">
+                    <h3>Search</h3>
+                    <input type="text" name="search" id="searchInput" class="search-input" 
+                           placeholder="Search products..." value="{{ search_query }}">
+                </div>
+
+                <div class="filter-section">
+                    <h3>Categories</h3>
+                    <div id="categoryFilters" class="filter-options">
+                        <label class="filter-option">
+                            <input type="radio" name="category" value="" {% if not current_category %}checked{% endif %}>
+                            <span>All Categories</span>
+                        </label>
+                        {% for category in categories %}
+                        <label class="filter-option">
+                            <input type="radio" name="category" value="{{ category.slug }}" 
+                                   {% if current_category == category.slug %}checked{% endif %}>
+                            <span>{{ category.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Price Range</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="radio" name="price" value="all" {% if current_price == 'all' %}checked{% endif %}>
+                            <span>All Prices</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="price" value="0-10000" {% if current_price == '0-10000' %}checked{% endif %}>
+                            <span>Under Ksh 10,000</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="price" value="10000-30000" {% if current_price == '10000-30000' %}checked{% endif %}>
+                            <span>Ksh 10,000 - 30,000</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="price" value="30000-60000" {% if current_price == '30000-60000' %}checked{% endif %}>
+                            <span>Ksh 30,000 - 60,000</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="price" value="60000+" {% if current_price == '60000+' %}checked{% endif %}>
+                            <span>Over Ksh 60,000</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Sort By</h3>
+                    <select name="sort" id="sortSelect" class="sort-select">
+                        <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Name</option>
+                        <option value="price-low" {% if current_sort == 'price-low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price-high" {% if current_sort == 'price-high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    </select>
+                </div>
+
+                <div class="filter-buttons">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a href="{% url 'products' %}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Products Area -->
+        <div class="products-area">
+            <div class="products-header">
+                <div id="productsCount" class="products-count">{{ products.count }} products</div>
+            </div>
+
+            <div class="products-container">
+                {% for product in products %}
+                <div class="product-card">
+                    {% with product.images.all as product_images %}
+                        {% if product_images %}
+                            {% with product_images|first as primary_img %}
+                                <img src="{{ primary_img.image.url }}" class="product-image" alt="{{ product.name }}">
+                            {% endwith %}
+                        {% elif product.image_url %}
+                            <img src="{{ product.image_url }}" class="product-image" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="product-image" style="display:flex;align-items:center;justify-content:center;background:#f0f0f0;">
+                                <span style="font-size:3rem;">📦</span>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-category">{{ product.category.name }}</div>
+                    <div class="product-price">Ksh {{ product.price|floatformat:0 }}</div>
+                    
+                    <button type="button" class="add-to-cart" 
+                            onclick="handleAddToCart({{ product.id }}, '{{ product.name|escapejs }}', {{ product.price }}, '{{ product.category.name|escapejs }}', '{{ product.image_url|default:'' }}', {{ product.stock }})">
+                        Add to Cart
+                    </button>
+                </div>
+                {% empty %}
+                <div id="emptyState" class="empty-state">
+                    <h3>No products found</h3>
+                    <p>Try adjusting your filters</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/products.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize cart count from localStorage
+    if (typeof cart !== 'undefined') {
+        cart.updateNavCartCount();
+    }
+});
+
+// Handle add to cart with stock info
+function handleAddToCart(productId, productName, price, category, image, stock) {
+    // Call the addToCart function from cart.js
+    const result = addToCart(productId, productName, price, category, image);
+    
+    if (result && result.success) {
+        // Cart updated successfully
+    }
+}
+
+// Notification function if not already defined
+if (typeof showNotification === 'undefined') {
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: ${type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#2196f3'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        `;
+        document.body.appendChild(notification);
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+}
+</script>
+{% endblock %}
+

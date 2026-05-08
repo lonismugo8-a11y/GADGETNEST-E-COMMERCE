@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Success - {{ order.order_number }} - Gadgetnest{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1>Order Successful!</h1>
+        <p>Thank you for your purchase. Your order has been received and payment confirmed.</p>
+    </div>
+</div>
+
+<!-- Success Content -->
+<div class="container" style="margin-top: 2rem; margin-bottom: 3rem;">
+    <div class="success-container">
+        <!-- Success Banner -->
+        <div class="success-banner">
+            <div class="success-icon">✅</div>
+            <h2>Payment Confirmed</h2>
+            <p>Order #{{ order.order_number }} is now <strong>Paid</strong></p>
+        </div>
+        
+        <!-- Order Details Card -->
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <h3>Order #{{ order.order_number }}</h3>
+                    <div class="order-date">Placed on {{ order.created_at|date:"M d, Y h:i A" }}</div>
+                </div>
+                <span class="order-status paid">Paid</span>
+            </div>
+            
+            <div class="order-items">
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <span>Ksh {{ item.total|floatformat:0 }}</span>
+                </div>
+                {% empty %}
+                <div class="order-item">No items</div>
+                {% endfor %}
+            </div>
+            
+            <div class="order-summary">
+                <div class="order-total">
+                    <span>Subtotal:</span>
+                    <span>Ksh {{ order.subtotal|floatformat:0 }}</span>
+                </div>
+                <div class="order-total">
+                    <span>Tax (8%):</span>
+                    <span>Ksh {{ order.tax|floatformat:0 }}</span>
+                </div>
+                <div class="order-total">
+                    <span>Shipping:</span>
+                    <span>Ksh {{ order.shipping|floatformat:0 }}</span>
+                </div>
+                <div class="order-total total-row">
+                    <span>Total:</span>
+                    <span class="fw-bold fs-4 text-success">Ksh {{ order.total|floatformat:0 }}</span>
+                </div>
+            </div>
+            
+            {% if order.shipping_address %}
+            <div class="shipping-info">
+                <h4>Shipping Address</h4>
+                <p>{{ order.shipping_address }}</p>
+            </div>
+            {% endif %}
+            
+            {% if order.notes %}
+            <div class="order-notes">
+                <h4>Order Notes</h4>
+                <p>{{ order.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Actions -->
+        <div class="order-actions">
+            <a href="{% url 'orders' %}" class="btn btn-primary">View All Orders</a>
+            <a href="{% url 'products' %}" class="btn btn-outline-primary">Continue Shopping</a>
+            <button onclick="window.print()" class="btn btn-secondary">Print Receipt</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.success-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+.success-banner {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #d4edda, #e8f5e9);
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+.success-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+.success-banner h2 {
+    margin: 0 0 0.5rem 0;
+    color: #155724;
+}
+.success-banner p {
+    margin: 0;
+    color: #155724;
+    font-size: 1.1rem;
+}
+.order-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+.order-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+.order-date {
+    color: #666;
+    font-size: 0.95rem;
+}
+.order-status {
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-transform: capitalize;
+    font-size: 0.9rem;
+}
+.order-status.paid {
+    background: #d4edda;
+    color: #155724;
+}
+.order-items {
+    padding: 1.5rem 2rem;
+}
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.order-item:last-child {
+    border-bottom: none;
+}
+.order-item span:first-child {
+    color: #555;
+}
+.order-item span:last-child {
+    font-weight: 600;
+}
+.order-summary {
+    padding: 0 2rem 2rem;
+    background: #f8f9fa;
+}
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    font-size: 1rem;
+}
+.total-row {
+    border-top: 2px solid #dee2e6;
+    padding-top: 1rem !important;
+    font-size: 1.2rem;
+}
+.shipping-info, .order-notes {
+    padding: 0 2rem 2rem;
+    border-top: 1px solid #eee;
+}
+.shipping-info h4, .order-notes h4 {
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+.order-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+@media (max-width: 768px) {
+    .order-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    .order-actions .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+@media print {
+    .page-header, .order-actions { display: none; }
+    .success-banner { background: white !important; }
+}
+</style>
+
